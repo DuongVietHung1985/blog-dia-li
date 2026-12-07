@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog Địa Lí & Chuyển Đổi Số - Thầy Dương Việt Hùng</title>
+    <style>
+        :root {
+            --primary: #1b5e20;
+            --primary-dark: #0d3b12;
+            --primary-light: #e8f5e9;
+            --accent: #d97706;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            --bg-body: #f8fafc;
+            --white: #ffffff;
+            --border: #e2e8f0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.7;
+        }
+
+        /* Header Sư phạm */
+        header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: var(--white);
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            border-bottom: 4px solid var(--accent);
+        }
+        header h1 { font-size: 1.9rem; letter-spacing: 0.5px; margin-bottom: 0.5rem; }
+        header p { font-size: 1rem; opacity: 0.92; max-width: 700px; margin: 0 auto; }
+
+        /* Thanh tìm kiếm & Lọc chuyên mục */
+        .toolbar {
+            max-width: 1100px;
+            margin: -1.5rem auto 2rem;
+            background: var(--white);
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .categories { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .cat-btn {
+            padding: 0.45rem 0.95rem;
+            border: 1px solid var(--border);
+            background: var(--bg-body);
+            color: var(--text-main);
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .cat-btn.active, .cat-btn:hover {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
+        .search-box { display: flex; gap: 0.5rem; flex: 1; min-width: 240px; max-width: 380px; }
+        .search-box input {
+            width: 100%; padding: 0.5rem 0.9rem;
+            border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem;
+        }
+        .btn-write {
+            background: var(--accent); color: var(--white); border: none;
+            padding: 0.55rem 1rem; border-radius: 6px; font-weight: 600;
+            cursor: pointer; white-space: nowrap; transition: 0.2s;
+        }
+        .btn-write:hover { background: #b45309; }
+
+        /* Bố cục 2 cột */
+        .main-layout {
+            max-width: 1100px;
+            margin: 0 auto 3rem;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: 2.2fr 1fr;
+            gap: 2rem;
+        }
+        @media (max-width: 820px) { .main-layout { grid-template-columns: 1fr; } }
+
+        /* Thẻ bài viết */
+        .post-card {
+            background: var(--white);
+            border-radius: 10px;
+            padding: 1.6rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            transition: transform 0.2s;
+        }
+        .post-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.07); }
+        .post-meta {
+            display: flex; gap: 1rem; font-size: 0.85rem;
+            color: var(--text-muted); margin-bottom: 0.6rem; align-items: center; flex-wrap: wrap;
+        }
+        .badge {
+            background: var(--primary-light); color: var(--primary);
+            padding: 0.2rem 0.65rem; border-radius: 4px; font-weight: 600;
+        }
+        .post-title {
+            font-size: 1.35rem; color: var(--primary-dark);
+            margin-bottom: 0.6rem; cursor: pointer;
+        }
+        .post-title:hover { color: var(--accent); }
+        .post-excerpt { color: var(--text-muted); font-size: 0.96rem; margin-bottom: 1rem; }
+        .post-actions { display: flex; justify-content: space-between; align-items: center; }
+        .read-more {
+            color: var(--primary); font-weight: 600; text-decoration: none;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+        }
+        .btn-export-mini {
+            background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1;
+            padding: 0.3rem 0.7rem; border-radius: 5px; font-size: 0.82rem;
+            cursor: pointer; font-weight: 500;
+        }
+        .btn-export-mini:hover { background: #e2e8f0; color: #0f172a; }
+
+        /* Sidebar Hồ sơ Giáo viên */
+        .sidebar-card {
+            background: var(--white);
+            border-radius: 10px;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+        .profile-header { text-align: center; border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1rem; }
+        .avatar-circle {
+            width: 80px; height: 80px; border-radius: 50%;
+            background: var(--primary); color: var(--white);
+            font-size: 1.8rem; font-weight: bold;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 0.8rem; border: 3px solid var(--accent);
+        }
+        .sidebar-card h3 { color: var(--primary); font-size: 1.1rem; margin-bottom: 0.6rem; }
+        .info-list { list-style: none; font-size: 0.92rem; color: var(--text-muted); }
+        .info-list li { margin-bottom: 0.5rem; }
+
+        /* Modal chung */
+        .modal {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.6); z-index: 1000;
+            overflow-y: auto; padding: 2rem 1rem;
+        }
+        .modal-content {
+            background: var(--white); max-width: 780px; margin: 0 auto;
+            padding: 2rem; border-radius: 10px; position: relative;
+        }
+        .close-btn {
+            position: absolute; top: 1rem; right: 1.2rem;
+            font-size: 1.6rem; cursor: pointer; color: var(--text-muted); border: none; background: none;
+        }
+        .article-body {
+            margin-top: 1.2rem; font-family: 'Times New Roman', serif;
+            font-size: 1.15rem; line-height: 1.8; white-space: pre-line;
+        }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 0.3rem; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 0.65rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem;
+        }
+
+        /* Hộp xuất mã GitHub */
+        .code-export-box {
+            background: #1e293b; color: #f8fafc;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+            font-size: 0.88rem; padding: 1rem; border-radius: 8px;
+            width: 100%; border: 1px solid #334155; margin: 0.8rem 0;
+        }
+        .btn-copy {
+            background: var(--primary); color: white; border: none;
+            padding: 0.7rem 1.2rem; border-radius: 6px; font-weight: 600;
+            cursor: pointer; width: 100%; font-size: 1rem;
+        }
+        .btn-copy:hover { background: var(--primary-dark); }
+        .guide-box {
+            background: var(--primary-light); border-left: 4px solid var(--primary);
+            padding: 0.8rem 1rem; border-radius: 4px; font-size: 0.9rem; margin-bottom: 0.8rem;
+        }
+
+        footer {
+            background: var(--primary-dark); color: rgba(255,255,255,0.85);
+            text-align: center; padding: 1.5rem; font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>GÓC CHIA SẺ TRI THỨC ĐỊA LÍ & SƯ PHẠM SỐ</h1>
+    <p>Không gian lưu trữ chuyên đề, kinh nghiệm giảng dạy, tài liệu ôn thi THPT và ứng dụng AI trong dạy học</p>
+</header>
+
+<div class="toolbar">
+    <div class="categories" id="categoryFilter">
+        <button class="cat-btn active" onclick="filterCategory('all', this)">Tất cả bài viết</button>
+        <button class="cat-btn" onclick="filterCategory('Ôn thi THPT', this)">Ôn thi THPT</button>
+        <button class="cat-btn" onclick="filterCategory('Bồi dưỡng HSG', this)">Bồi dưỡng HSG</button>
+        <button class="cat-btn" onclick="filterCategory('Địa lí An Giang', this)">Địa lí An Giang</button>
+        <button class="cat-btn" onclick="filterCategory('AI & Dạy học số', this)">AI & Dạy học số</button>
+    </div>
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Tìm kiếm bài viết..." onkeyup="renderPosts()">
+        <button class="btn-write" onclick="openWriteModal()">+ Đăng bài mới</button>
+    </div>
+</div>
+
+<div class="main-layout">
+    <!-- Cột danh sách bài viết -->
+    <main id="postContainer"></main>
+
+    <!-- Cột thông tin tác giả -->
+    <aside>
+        <div class="sidebar-card">
+            <div class="profile-header">
+                <div class="avatar-circle">ĐVH</div>
+                <h3>Thầy Dương Việt Hùng</h3>
+                <p style="font-size: 0.9rem; color: var(--text-muted);">Tổ trưởng Chuyên môn Địa lí</p>
+            </div>
+            <ul class="info-list">
+                <li><strong>Đơn vị:</strong> Trường THPT Chuyên Thủ Khoa Nghĩa, An Giang</li>
+                <li><strong>Kinh nghiệm:</strong> 16 năm giảng dạy THPT & Bồi dưỡng HSG Quốc gia</li>
+                <li><strong>Lĩnh vực chia sẻ:</strong> Phương pháp tự học Địa lí 12, Giáo dục địa phương An Giang, Ứng dụng Gemini & NotebookLM soạn giảng.</li>
+            </ul>
+        </div>
+
+        <div class="sidebar-card">
+            <h3>Ghi chú Sư phạm</h3>
+            <p style="font-size: 0.92rem; color: var(--text-muted);">
+                "Học Địa lí không phải là ghi nhớ khô khan các con số, mà là hiểu được mối liên hệ biện chứng giữa tự nhiên, kinh tế và con người trên từng vùng đất."
+            </p>
+        </div>
+    </aside>
+</div>
+
+<!-- Modal Đọc Chi Tiết Bài Viết -->
+<div id="readModal" class="modal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('readModal')">&times;</button>
+        <div class="post-meta">
+            <span class="badge" id="modalCat"></span>
+            <span id="modalDate"></span>
+        </div>
+        <h2 id="modalTitle" style="color: var(--primary-dark); margin-top: 0.5rem;"></h2>
+        <hr style="margin: 1rem 0; border: 0; border-top: 1px solid var(--border);">
+        <div class="article-body" id="modalBody"></div>
+    </div>
+</div>
+
+<!-- Modal Đăng Bài Mới -->
+<div id="writeModal" class="modal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('writeModal')">&times;</button>
+        <h2 style="color: var(--primary); margin-bottom: 1rem;">Soạn Thảo Bài Viết Chia Sẻ Mới</h2>
+        <div class="form-group">
+            <label>Tiêu đề bài viết</label>
+            <input type="text" id="newTitle" placeholder="Ví dụ: Phương pháp rèn luyện kĩ năng nhận xét bảng số liệu Địa lí 12...">
+        </div>
+        <div class="form-group">
+            <label>Chuyên mục</label>
+            <select id="newCat">
+                <option value="Ôn thi THPT">Ôn thi THPT</option>
+                <option value="Bồi dưỡng HSG">Bồi dưỡng HSG</option>
+                <option value="Địa lí An Giang">Địa lí An Giang</option>
+                <option value="AI & Dạy học số">AI & Dạy học số</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Nội dung chi tiết</label>
+            <textarea id="newContent" rows="10" placeholder="Nhập nội dung kiến thức, kinh nghiệm giảng dạy của thầy tại đây..."></textarea>
+        </div>
+        <button class="btn-write" style="width: 100%; padding: 0.85rem; font-size: 1rem;" onclick="saveNewPost()">
+            Đăng Bài & Xuất Mã Dán Lên GitHub
+        </button>
+    </div>
+</div>
+
+<!-- Modal Xuất Mã Bài Viết Cho GitHub -->
+<div id="exportModal" class="modal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('exportModal')">&times;</button>
+        <h2 style="color: var(--primary); margin-bottom: 0.8rem;">Xuất Mã Bài Viết Lên GitHub</h2>
+        <div class="guide-box">
+            <strong>Cách cập nhật lên trang web chính thức (30 giây):</strong><br>
+            1. Bấm nút <b>"Sao chép đoạn mã bên dưới"</b>.<br>
+            2. Mở tệp <code>index.html</code> trên GitHub của thầy $\rightarrow$ bấm biểu tượng cây bút (Edit).<br>
+            3. Tìm dòng <code>const defaultPosts = [</code> và dán (Ctrl+V) đoạn mã vừa chép vào ngay bên dưới dấu ngoặc vuông <code>[</code>, sau đó bấm <b>Commit changes</b>.
+        </div>
+        <textarea id="exportedCodeArea" class="code-export-box" rows="10" readonly></textarea>
+        <button class="btn-copy" id="copyBtn" onclick="copyExportedCode()">Sao chép đoạn mã bên dưới</button>
+    </div>
+</div>
+
+<footer>
+    © 2026 Blog Chia Sẻ Kiến Thức Địa Lí — Thầy Dương Việt Hùng (Trường THPT Chuyên Thủ Khoa Nghĩa, An Giang)
+</footer>
+
+<script>
+    // =========================================================================
+    // DANH SÁCH BÀI VIẾT CỐ ĐỊNH TRÊN WEBSITE (DÁN MÃ BÀI MỚI NGAY DƯỚI DÒNG NÀY)
+    // =========================================================================
+    const defaultPosts = [
+        {
+            id: 1,
+            title: "Hướng dẫn học sinh lớp 12 phương pháp tự học và hệ thống hóa kiến thức Địa lí kinh tế - xã hội",
+            category: "Ôn thi THPT",
+            date: "05/12/2026",
+            excerpt: "Chia sẻ kinh nghiệm xây dựng sơ đồ tư duy theo trục từ khóa và kĩ thuật phân tích câu hỏi trắc nghiệm trả lời ngắn, đúng/sai trong kì thi Tốt nghiệp THPT.",
+            content: "1. Xác định trục kiến thức cốt lõi\nKhi ôn tập phần Địa lí các ngành kinh tế và các vùng kinh tế Việt Nam, học sinh thường bị ngợp bởi lượng số liệu và địa danh lớn. Giáo viên cần hướng dẫn các em nắm vững công thức phân tích 4 bước: (1) Thế mạnh/Điều kiện phát triển -> (2) Thực trạng cơ cấu & phân bố -> (3) Ý nghĩa kinh tế - xã hội -> (4) Hạn chế & Giải pháp.\n\n2. Kĩ năng xử lí dạng câu hỏi Đúng/Sai và Trả lời ngắn\n- Với câu hỏi Đúng/Sai: Cần gạch chân các từ khóa chỉ mức độ (\"chủ yếu\", \"duy nhất\", \"tăng liên tục\") và đối chiếu trực tiếp với quy luật địa lí.\n- Với câu hỏi tính toán (tốc độ tăng trưởng, mật độ dân số, năng suất, cán cân xuất nhập khẩu): Luôn kiểm tra đơn vị tính trước khi làm tròn số."
+        },
+        {
+            id: 2,
+            title: "Ứng dụng Google Gemini và NotebookLM trong thiết kế kế hoạch bài dạy theo Công văn 5512",
+            category: "AI & Dạy học số",
+            date: "28/11/2026",
+            excerpt: "Cách khai thác nguồn học liệu chuẩn từ Sách giáo khoa kết hợp AI để xây dựng phiếu học tập, câu hỏi tình huống và phát triển năng lực số cho học sinh.",
+            content: "Việc tích hợp AI vào giảng dạy Địa lí giúp tiết kiệm đáng kể thời gian xử lí số liệu và thiết kế hoạt động tương tác:\n\n- Bước 1 (Chuẩn hóa nguồn liệu): Đưa file PDF Sách giáo khoa và tài liệu Giáo dục địa phương vào NotebookLM để AI chỉ trích xuất thông tin chính xác từ nguồn tài liệu chuẩn, tránh sai lệch kiến thức.\n- Bước 2 (Thiết kế 4 hoạt động theo CV 5512): Xây dựng tình huống khởi động gắn với thực tiễn đồng bằng sông Cửu Long, thiết kế phiếu học tập phân hóa cho hoạt động hình thành kiến thức mới.\n- Bước 3 (Tích hợp năng lực số): Hướng dẫn học sinh sử dụng Google Earth hoặc bản đồ số để tra cứu tọa độ, đo khoảng cách và phân tích lát cắt địa hình trực quan ngay tại lớp."
+        },
+        {
+            id: 3,
+            title: "Chuyên đề Bồi dưỡng HSG: Mối quan hệ biện chứng giữa các thành phần tự nhiên trong lớp vỏ Địa lí",
+            category: "Bồi dưỡng HSG",
+            date: "15/11/2026",
+            excerpt: "Phân tích chuyên sâu quy luật thống nhất và hoàn chỉnh của lớp vỏ Địa lí thông qua các ví dụ thực tiễn về biến đổi khí hậu và địa hình Việt Nam.",
+            content: "Trong đề thi chọn Học sinh giỏi cấp tỉnh và cấp Quốc gia, phần Địa lí tự nhiên đại cương luôn đòi hỏi tư duy tổng hợp và khả năng giải thích nguyên nhân - hệ quả.\n\nVí dụ điển hình về tính thống nhất và hoàn chỉnh:\nKhi thảm thực vật rừng đầu nguồn bị suy giảm -> Khả năng điều tiết nước giảm -> Mùa mưa nước tập trung nhanh gây lũ quét, xói mòn đất mạnh (địa hình bị chia cắt, đất mất tầng mùn) -> Mùa khô mực nước ngầm hạ thấp gây khô hạn nghiêm trọng. Như vậy, chỉ một thành phần (sinh vật) thay đổi sẽ kéo theo sự biến đổi dây chuyền của khí hậu, thủy văn, thổ nhưỡng và địa hình."
+        },
+        {
+            id: 4,
+            title: "Khai thác thế mạnh kinh tế biên mậu và du lịch sinh thái vùng Bảy Núi (An Giang)",
+            category: "Địa lí An Giang",
+            date: "02/11/2026",
+            excerpt: "Tài liệu bổ trợ giảng dạy chủ đề Giáo dục địa phương tỉnh An Giang gắn với phát triển bền vững và bảo vệ môi trường sinh thái.",
+            content: "An Giang có vị trí chiến lược đặc biệt ở vùng đồng bằng sông Cửu Long với đường biên giới dài tiếp giáp Cam-pu-chia cùng hệ thống cửa khẩu quốc tế (Tịnh Biên, Vĩnh Xương).\n\nTrong giảng dạy nội dung Giáo dục địa phương, giáo viên có thể tổ chức cho học sinh thảo luận nhóm về hai trụ cột phát triển:\n1. Kinh tế cửa khẩu gắn với logistics và giao thương tiểu vùng sông Mê Kông.\n2. Du lịch văn hóa tâm linh kết hợp du lịch sinh thái vùng Thất Sơn (núi Cấm, rừng tràm Trà Sư) theo hướng du lịch xanh, bảo tồn đa dạng sinh học."
+        }
+    ];
+
+    // Gộp bài viết mặc định trên GitHub và bài viết nháp mới lưu trên trình duyệt
+    let savedLocal = JSON.parse(localStorage.getItem('diali_blog_drafts')) || [];
+    let posts = [...savedLocal, ...defaultPosts];
+    let currentCategory = 'all';
+
+    function renderPosts() {
+        const container = document.getElementById('postContainer');
+        const keyword = document.getElementById('searchInput').value.toLowerCase();
+        container.innerHTML = '';
+
+        const filtered = posts.filter(p => {
+            const matchCat = currentCategory === 'all' || p.category === currentCategory;
+            const matchKey = p.title.toLowerCase().includes(keyword) || p.excerpt.toLowerCase().includes(keyword);
+            return matchCat && matchKey;
+        });
+
+        if (filtered.length === 0) {
+            container.innerHTML = `<div class="post-card"><p>Không tìm thấy bài viết phù hợp với từ khóa.</p></div>`;
+            return;
+        }
+
+        filtered.forEach(post => {
+            container.innerHTML += `
+                <article class="post-card">
+                    <div class="post-meta">
+                        <span class="badge">${post.category}</span>
+                        <span>Ngày đăng: ${post.date}</span>
+                    </div>
+                    <h2 class="post-title" onclick="openReadModal(${post.id})">${post.title}</h2>
+                    <p class="post-excerpt">${post.excerpt}</p>
+                    <div class="post-actions">
+                        <a class="read-more" onclick="openReadModal(${post.id})">Đọc toàn văn bài viết &rarr;</a>
+                        <button class="btn-export-mini" onclick="exportPostById(${post.id})">Xuất mã GitHub</button>
+                    </div>
+                </article>
+            `;
+        });
+    }
+
+    function filterCategory(cat, btn) {
+        currentCategory = cat;
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderPosts();
+    }
+
+    function openReadModal(id) {
+        const post = posts.find(p => p.id === id);
+        if (!post) return;
+        document.getElementById('modalCat').textContent = post.category;
+        document.getElementById('modalDate').textContent = "Ngày đăng: " + post.date;
+        document.getElementById('modalTitle').textContent = post.title;
+        document.getElementById('modalBody').textContent = post.content;
+        document.getElementById('readModal').style.display = 'block';
+    }
+
+    function openWriteModal() {
+        document.getElementById('writeModal').style.display = 'block';
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).style.display = 'none';
+    }
+
+    function saveNewPost() {
+        const title = document.getElementById('newTitle').value.trim();
+        const category = document.getElementById('newCat').value;
+        const content = document.getElementById('newContent').value.trim();
+
+        if (!title || !content) return alert("Thầy vui lòng nhập đầy đủ tiêu đề và nội dung!");
+
+        const today = new Date();
+        const dateStr = `${String(today.getDate()).padStart(2,'0')}/${String(today.getMonth()+1).padStart(2,'0')}/${today.getFullYear()}`;
+        const cleanExcerpt = content.replace(/\s+/g, ' ').substring(0, 160) + (content.length > 160 ? "..." : "");
+
+        const newPost = {
+            id: Date.now(),
+            title: title,
+            category: category,
+            date: dateStr,
+            excerpt: cleanExcerpt,
+            content: content
+        };
+
+        // Lưu vào bản nháp trên trình duyệt để xem ngay
+        savedLocal.unshift(newPost);
+        localStorage.setItem('diali_blog_drafts', JSON.stringify(savedLocal));
+        posts = [...savedLocal, ...defaultPosts];
+
+        // Đóng cửa sổ viết bài, làm mới danh sách và mở ngay cửa sổ Xuất mã GitHub
+        closeModal('writeModal');
+        document.getElementById('newTitle').value = '';
+        document.getElementById('newContent').value = '';
+        renderPosts();
+        showExportModal(newPost);
+    }
+
+    function exportPostById(id) {
+        const post = posts.find(p => p.id === id);
+        if (post) showExportModal(post);
+    }
+
+    // Tạo chuỗi mã chuẩn JSON/JS kèm dấu phẩy cuối để dán thẳng vào mảng defaultPosts
+    function showExportModal(postObj) {
+        const formattedCode = "        " + JSON.stringify(postObj, null, 12).replace(/\n}$/, "\n        },");
+        document.getElementById('exportedCodeArea').value = formattedCode;
+        const copyBtn = document.getElementById('copyBtn');
+        copyBtn.textContent = "Sao chép đoạn mã bên dưới";
+        copyBtn.style.background = "var(--primary)";
+        document.getElementById('exportModal').style.display = 'block';
+    }
+
+    function copyExportedCode() {
+        const codeArea = document.getElementById('exportedCodeArea');
+        codeArea.select();
+        codeArea.setSelectionRange(0, 99999);
+        navigator.clipboard.writeText(codeArea.value).then(() => {
+            const copyBtn = document.getElementById('copyBtn');
+            copyBtn.textContent = "Đã sao chép! Hãy dán vào tệp index.html trên GitHub";
+            copyBtn.style.background = "#15803d";
+        });
+    }
+
+    renderPosts();
+</script>
+
+</body>
+</html>
